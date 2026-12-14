@@ -1,6 +1,6 @@
 /* Entrada del mar 3D. La página normal se queda entera debajo: de ella salen todos los textos (ya traducidos).
    Si el navegador no puede con el 3D, o falla la carga, se quita el mar y se ve la página normal. */
-const raiz=document.documentElement,V='4';
+const raiz=document.documentElement,V='5';
 export const ASSETS=new URL('../assets/',import.meta.url).href;
 const L=raiz.dataset.paginaIdioma||'es';
 /* Textos que solo existen en el mar: volver, siguiente, cerrar */
@@ -68,6 +68,10 @@ export function coloca(m){
   const lang=document.querySelector('.lang');if(lang)caja.append(lang);
   dialogo.replaceChildren();if(m.aviso){const x=document.createElement('button');x.type='button';x.className='cierra';x.setAttribute('aria-label',PROPIOS[2]);x.textContent='×';x.onclick=()=>dialogo.close();dialogo.append(x,m.aviso);if(!m.aviso.dataset.lista){m.aviso.dataset.lista=1;window.prepararAviso?.(m.aviso)}}
 }
+/* Barras de Safari en el iPhone: toman el color de lo que hay pegado a cada borde, pero solo lo miran cuando aparece un elemento nuevo.
+   Por eso hay una franja arriba y otra abajo que se renuevan cada vez que cambia el color de la escena */
+export const BARRAS=('standalone' in navigator&&navigator.maxTouchPoints>0)||location.search.includes('barras');const franjas={};
+export function barras(arriba,abajo){if(!BARRAS)return;raiz.style.backgroundColor=arriba;document.querySelector('meta[name=theme-color]')?.setAttribute('content',arriba);for(const [n,c] of [['arriba',arriba],['abajo',abajo]]){if(franjas[n]?.color===c)continue;const e=document.createElement('i');e.className='franja '+n;e.setAttribute('aria-hidden','true');e.style.backgroundColor=c;e.color=c;caja.append(e);const vieja=franjas[n];if(vieja)setTimeout(()=>vieja.remove(),160);franjas[n]=e}}
 export const avisar=()=>{if(dialogo.children.length&&!dialogo.open)dialogo.showModal()};
 dialogo.addEventListener('click',e=>{if(e.target===dialogo)dialogo.close()});
 document.addEventListener('click',e=>{if(e.target.closest('[data-avisame]'))avisar()});
@@ -76,13 +80,13 @@ export const estado={};let dentro=true,iniciado=false;
 export function clasica(motivo){
   if(!dentro)return;dentro=false;if(iniciado){const u=new URL(location.href);u.searchParams.set('clasica','');location.replace(u);return}console.info('Mar 3D no disponible:',motivo);dialogo.open&&dialogo.close();
   const lang=caja.querySelector('.lang');if(lang)document.querySelector('header .menu,header .theme')?.before(lang);
-  caja.remove();window.quitaMar();scrollTo(0,0);
+  caja.remove();raiz.style.backgroundColor='';window.quitaMar();scrollTo(0,0);
 }
 if(raiz.classList.contains('mar')&&raiz.dataset.idioma){
   const k=deRuta(location.pathname);let actual;
   try{if(!k)throw 'ruta';
     const l=document.createElement('canvas');l.className='lienzo';l.setAttribute('aria-hidden','true');caja.append(l,dialogo);document.body.prepend(caja);
-    actual=monta(k,document);const carga=document.createElement('div');carga.className='cargando';carga.setAttribute('aria-hidden','true');caja.append(carga);coloca(actual);estado.k=k;estado.actual=actual;
+    actual=monta(k,document);const carga=document.createElement('div');carga.className='cargando';carga.setAttribute('aria-hidden','true');caja.append(carga);coloca(actual);{const e=getComputedStyle(raiz),v=(n,d)=>{const x=e.getPropertyValue(n).trim();return x&&!x.startsWith('var')?x:d};barras(v('--cima','#009eff'),v('--fondo','#093480'))}estado.k=k;estado.actual=actual;
     if(window.hashInicial){history.replaceState(history.state,'',location.pathname+location.search+window.hashInicial);window.hashInicial=''}
     /* 20 s de margen, contados solo con la pestaña a la vista */
     let seg=0;const tope=setInterval(()=>{if(!document.hidden&&++seg>=20){clearInterval(tope);clasica('tarda demasiado')}},1000);

@@ -1,8 +1,8 @@
 /* La fuente de los titulares: se nada alrededor de la fuente del logo; los títulos salen del agua y el scroll es la cámara */
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';
-import {recorrido,suave,limita,quieto} from './recorrido.js?v=4';
+import {recorrido,suave,limita,quieto} from './recorrido.js?v=5';
 import {N,A as PA0,B as PB0} from './pato.js';
-import {ASSETS,estado,deRuta,ruta,monta,coloca as ponPagina,avisar,clasica,CERRAR} from './entrada.js?v=4';
+import {ASSETS,estado,deRuta,ruta,monta,coloca as ponPagina,avisar,clasica,CERRAR,barras,BARRAS} from './entrada.js?v=5';
 import {fuente,PILON} from './fuente.js';
 import {cartel} from './cartel.js';
 import {fondo as lecho} from './fondo.js';
@@ -207,6 +207,18 @@ function ritmo(){const a=performance.now(),d=a-rT;rT=a;if(!rPrimera){rPrimera=a;
   /* solo baja tras dos medidas lentas seguidas, y no pasa de 1,2 (letras dentadas) salvo que vaya de verdad a tirones */
   rLento=a-rPrimera>4000&&ips<45?rLento+1:0;if(rLento>1&&!PREG.get('dpr')&&r.getPixelRatio()*.85>(ips<26?.74:Math.min(1.2,devicePixelRatio*.8))){calidad*=.85;rLento=0;remonta=true}rN=0;rI=a;rPeor=0}
 let remonta=false;
+/* Lee, sin frenar el dibujo, el color de la primera y la última fila de la imagen y lo pasa a las barras del iPhone */
+const gl=r.getContext(),bor={t:0,ya:null};
+function bordes(){if(!BARRAS||!document.documentElement.classList.contains('listo'))return;const a=performance.now();
+  if(bor.fin){const e=gl.clientWaitSync(bor.fin,0,0);if(e===gl.TIMEOUT_EXPIRED)return;gl.deleteSync(bor.fin);bor.fin=null;if(e===gl.WAIT_FAILED)return;
+    const n=bor.n,d=new Uint8Array(n*8);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,bor.b);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,d);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
+    /* un píxel de los más oscuros de cada fila: así el sol, las letras o los reflejos claros no tiñen la barra. En reposo cambia muy despacio, para que no parpadee con las olas */
+    const s=[0,n].flatMap(o=>{const l=[];for(let i=o;i<o+n;i+=4)l.push(i*4);l.sort((x,y)=>d[x]+d[x+1]*2-d[y]-d[y+1]*2);const m=l[l.length*.15|0];return[d[m],d[m+1],d[m+2]]});
+    /* en la superficie, abajo manda el color del agua de la escena: el reflejo del letrero va y viene con las olas */
+    if(cual==='mar'&&!viajando){const c=u.hondo.value,e=u.claro.value;s.splice(3,3,...['r','g','b'].map(k=>mix(c[k],e[k],.3)*255))}
+    bor.ya=s.map((v,i)=>bor.ya?mix(bor.ya[i],v,viajando||apert>0||!viaje?.parada()?.5:.08):v);const q=bor.ya.map(Math.round);if(!bor.ult||q.some((v,i)=>Math.abs(v-bor.ult[i])>(viaje?.parada()&&!viajando&&!(apert>0)?9:2))){bor.ult=q;barras(`rgb(${q.slice(0,3)})`,`rgb(${q.slice(3)})`)}}
+  if(a-bor.t<80)return;bor.t=a;const n=r.domElement.width,h=r.domElement.height;bor.b??=gl.createBuffer();gl.bindBuffer(gl.PIXEL_PACK_BUFFER,bor.b);if(bor.n!==n){bor.n=n;gl.bufferData(gl.PIXEL_PACK_BUFFER,n*8,gl.STREAM_READ)}
+  gl.readPixels(0,h-1,n,1,gl.RGBA,gl.UNSIGNED_BYTE,0);gl.readPixels(0,0,n,1,gl.RGBA,gl.UNSIGNED_BYTE,n*4);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);bor.fin=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush()}
 viaje=recorrido((p,t,dt,w)=>{if(remonta){remonta=false;montar()}dt/=viajando?LENTO:1;const mar=cual==='mar';
   let i=Math.min(Math.floor(p),PA.length-2),f=suave(p-i),A=PA[i],B=PA[i+1],fl=1,kv=0;
   /* vuelo entre paradas lejanas: lo de aquí se hunde, la cámara sube y rodea la fuente por el lado corto, y lo de allí emerge */
@@ -258,7 +270,7 @@ viaje=recorrido((p,t,dt,w)=>{if(remonta){remonta=false;montar()}dt/=viajando?LEN
   else LECHO.pinta(ojo,th,pato,r.domElement.height/(2*Math.tan(cam.fov*Math.PI/360)));
   agua.visible=mar;r.setRenderTarget(null);r.render(escena,cam);
   if(bajo){u.ojo.value.copy(camB.position);r.autoClear=false;r.clearDepth();r.render(capa,camB);r.autoClear=true}
-  ritmo();
+  bordes();ritmo();
 },{larga:3000,corta:1500});
 
 /* ---- Viajar entre mundos sin recargar ---- */
