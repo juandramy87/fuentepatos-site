@@ -26,7 +26,7 @@ export function recorrido(pinta,{curva=x=>x,larga=2400,corta=1300,bucle=false}={
     if(c!==activa){ps[activa]?.classList.remove('activa');ps[c]?.classList.add('activa');activa=c}
     pinta(p,quieto?2:t/1000,dt);requestAnimationFrame(marco)};
   requestAnimationFrame(t=>{marco(t);setTimeout(()=>raiz.classList.add('listo'),80)});
-  return{volver:()=>ir(bucle?N:0),parada:()=>v?null:ps[i],bloquea:b=>{bloqueo=b},
+  return{volver:()=>ir(bucle?N:0),parada:()=>v?null:ps[i],activa:()=>ps[activa],indice:()=>activa,bloquea:b=>{bloqueo=b},
     /* el <main> ha cambiado: se vuelve a leer el recorrido y se entra por la parada pedida */
     cambia(h){ps.forEach(s=>s.classList.remove('activa'));ps=[...document.querySelectorAll('#mar .parada')];ps.forEach(s=>s.classList.remove('activa'));N=ps.length;v=null;espera=null;activa=-1;i=p=Math.max(0,deHash(h))}};
 }
