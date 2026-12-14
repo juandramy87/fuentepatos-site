@@ -1,8 +1,23 @@
-const menu=document.querySelector('.menu');const nav=document.querySelector('#nav');menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));nav.classList.toggle('open',open)});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}));document.addEventListener('keydown',e=>{if(e.key==='Escape'){nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.focus()}});
+const menu=document.querySelector('.menu');const nav=document.querySelector('#nav');menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));nav.classList.toggle('open',open)});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.focus()}});
 /* Solo se descargan las imágenes del modo activo; las del otro modo, al cambiar */
 function cargarTema(){const d=document.documentElement.dataset.theme==='dark';document.querySelectorAll(d?'img[data-src]:is(.logo-dark,.oscuro)':'img[data-src]:is(.logo-light,.claro)').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')})}
 cargarTema();
-document.querySelector('.theme').addEventListener('click',()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;cargarTema();try{localStorage.setItem('tema',t)}catch(e){}});
+/* Color de la barra del navegador, igual que la cabecera */
+const colorBarra=()=>document.querySelector('meta[name=theme-color]')?.setAttribute('content',document.documentElement.dataset.theme==='dark'?'#0b1730':'#ffffff');
+colorBarra();
+const menosMovimiento=matchMedia('(prefers-reduced-motion:reduce)');
+document.querySelector('.theme').addEventListener('click',e=>{
+  const raiz=document.documentElement,t=raiz.dataset.theme==='dark'?'light':'dark';
+  const cambiar=()=>{raiz.dataset.theme=t;cargarTema();colorBarra()};
+  try{localStorage.setItem('tema',t)}catch(_){}
+  /* Con teclado (detail 0), sin soporte o con menos movimiento: cambio inmediato */
+  if(!document.startViewTransition||menosMovimiento.matches||!e.detail){cambiar();return}
+  const b=e.currentTarget.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
+  const r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+  document.startViewTransition(cambiar).ready.then(()=>raiz.animate(
+    {clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${r}px at ${x}px ${y}px)`]},
+    {duration:480,easing:'cubic-bezier(.32,.72,0,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
+});
 // Scroll a pantalla completa: puntos de navegación, sección activa y animaciones de entrada
 (()=>{
   const secciones=[...document.querySelectorAll('main>section')];
@@ -14,16 +29,24 @@ document.querySelector('.theme').addEventListener('click',()=>{const t=document.
     document.body.append(nav);puntos=[...nav.children];
   }
   const tabs=[...document.querySelectorAll('.tabbar a')];
-  const tabDe={inicio:0,juegos:1,apps:2,estudio:3,contacto:4};
-  secciones.slice(1).forEach(s=>[...s.children].forEach((c,i)=>{c.classList.add('reveal');c.style.setProperty('--d',Math.min(i,5)*90+'ms')}));
-  const io=new IntersectionObserver(es=>es.forEach(e=>{
+  const tabDe={inicio:0,juegos:1,apps:2,estudio:3,diario:3,contacto:4};
+  secciones.slice(1).forEach(s=>[...s.children].forEach((c,i)=>{c.classList.add('reveal');c.style.setProperty('--d',Math.min(i,4)*50+'ms')}));
+  /* Entrada: una sola vez. Al terminar se quita .reveal para que no frene la respuesta al pulsar */
+  const entrada=new IntersectionObserver(es=>es.forEach(e=>{
     if(!e.isIntersecting)return;
-    e.target.classList.add('in');
+    const s=e.target;entrada.unobserve(s);s.classList.add('in');
+    setTimeout(()=>[...s.children].forEach(c=>c.classList.remove('reveal')),900);
+  }),{rootMargin:'0px 0px -15% 0px'});
+  /* Sección activa: la que cruza el centro de la pantalla, mida lo que mida */
+  const activa=new IntersectionObserver(es=>es.forEach(e=>{
+    if(!e.isIntersecting)return;
     const s=e.target;
     puntos.forEach(p=>p.toggleAttribute('aria-current',p.hash==='#'+s.id));
     if(document.body.dataset.page==='home'&&s.id in tabDe)tabs.forEach((t,i)=>i===tabDe[s.id]?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current'));
-  }),{threshold:.35});
-  secciones.forEach(s=>io.observe(s));
+  }),{rootMargin:'-50% 0px -50% 0px'});
+  /* Las animaciones en bucle se pausan fuera de pantalla */
+  const visible=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('fuera',!e.isIntersecting)));
+  secciones.forEach(s=>{entrada.observe(s);activa.observe(s);visible.observe(s)});
 })();
 /* Fuente animada del inicio: el dibujo original de fondo; encima, agua de los chorros, ondas y el pato */
 (()=>{
@@ -57,26 +80,31 @@ if(!location.hash)addEventListener('load',()=>scrollTo(0,0));
    Con AVISO_ENDPOINT vacío, abre el correo del visitante con el mensaje preparado.
    Al conectar MailerLite/Brevo/Formspree, poner aquí la URL del formulario y se enviará directamente. */
 const AVISO_ENDPOINT='https://79842441.sibforms.com/serve/MUIFACHIh9Ho-uLR84Sad0zuzfZc9vOfa7tkeUsCIwJxVqR3WKt-LueG0JdGPRvYHxxvJCdg9RZOA5JM7INs2eZ_3Qz5Xx-fyuXu7VNo3aUz42MiMIGBTfyI9Bp4v3SKttMlkYiu6q78vMnjcuH4B2OQMVk-U6TmTwwGs_ofFss9sYLXqH_qM0LZPj6x1RXR3cfgtfQQ3lNyShqndA==';
-(()=>{
-  const f=document.querySelector('#avisame');if(!f)return;
+window.prepararAviso=f=>{
+  if(!f)return;
   const endpoint=f.dataset.endpoint!==undefined?f.dataset.endpoint:AVISO_ENDPOINT,app=f.dataset.app||'Grow Greens';
   const msg=f.querySelector('.avisame-msg'),email=f.querySelector('[name=email]'),ok=f.querySelector('[name=consent]');
   const txt=k=>{try{return (T[document.documentElement.dataset.idioma]||{})['aviso_'+k]}catch(_){}};
+  email.addEventListener('input',()=>{email.removeAttribute('aria-invalid');msg.textContent=''});
   f.addEventListener('submit',async e=>{
     e.preventDefault();
-    if(!email.checkValidity()){msg.textContent=txt('err_email')||'Revisa el email, parece que no es correcto.';email.focus();return}
+    if(f.getAttribute('aria-busy')==='true')return;
+    if(!email.checkValidity()){email.setAttribute('aria-invalid','true');msg.textContent=txt('err_email')||'Revisa el email, parece que no es correcto.';email.focus();return}
     if(!ok.checked){msg.textContent=txt('err_consent')||'Marca la casilla para poder avisarte.';ok.focus();return}
     if(endpoint){
+      f.setAttribute('aria-busy','true');msg.textContent='';
       try{const d=new FormData();d.append('EMAIL',email.value.trim());d.append('OPT_IN','1');d.append('email_address_check','');d.append('locale',(document.documentElement.dataset.idioma||'es').slice(0,2));
         const r=await fetch(endpoint+'?isAjax=1',{method:'POST',body:d});const j=await r.json().catch(()=>({}));if(!r.ok||!j.success)throw 0;
         f.classList.add('hecho');msg.textContent=txt('ok')||'¡Casi está! Te hemos enviado un correo: pulsa el enlace para confirmar y te avisaremos cuando salga.'}
       catch(_){msg.textContent=txt('err_send')||'No se ha podido enviar. Inténtalo de nuevo en un rato.'}
+      finally{f.removeAttribute('aria-busy')}
     }else{
       location.href='mailto:contact@fuentepatos.com?subject='+encodeURIComponent('Avísame cuando salga '+app)+'&body='+encodeURIComponent('Hola, quiero que me aviséis cuando salga '+app+'.\n\nMi email: '+email.value);
       msg.textContent=txt('ok_mail')||'Se ha abierto tu correo con el mensaje listo: solo tienes que enviarlo.';
     }
   });
-})();
+};
+prepararAviso(document.querySelector('#avisame'));
 /* Navegación entre secciones sin "#seccion" en la barra de direcciones */
 (()=>{
   const pagina=location.pathname.split('/').pop()||'index.html';
@@ -88,7 +116,7 @@ const AVISO_ENDPOINT='https://79842441.sibforms.com/serve/MUIFACHIh9Ho-uLR84Sad0
   };
   document.addEventListener('click',e=>{
     const a=e.target.closest('a[href*="#"]');
-    if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    if(!a||a.closest('#mar')||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     const el=destino(a);if(!el)return;
     e.preventDefault();
     el.scrollIntoView({block:'start'});
