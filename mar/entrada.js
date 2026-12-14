@@ -1,6 +1,6 @@
 /* Entrada del mar 3D. La página normal se queda entera debajo: de ella salen todos los textos (ya traducidos).
    Si el navegador no puede con el 3D, o falla la carga, se quita el mar y se ve la página normal. */
-const raiz=document.documentElement,V='3';
+const raiz=document.documentElement,V='4';
 export const ASSETS=new URL('../assets/',import.meta.url).href;
 const L=raiz.dataset.paginaIdioma||'es';
 /* Textos que solo existen en el mar: volver, siguiente, cerrar */
@@ -82,7 +82,7 @@ if(raiz.classList.contains('mar')&&raiz.dataset.idioma){
   const k=deRuta(location.pathname);let actual;
   try{if(!k)throw 'ruta';
     const l=document.createElement('canvas');l.className='lienzo';l.setAttribute('aria-hidden','true');caja.append(l,dialogo);document.body.prepend(caja);
-    actual=monta(k,document);const carga=document.createElement('div');carga.className='cargando';carga.setAttribute('aria-hidden','true');carga.textContent=actual.titulos[0];caja.append(carga);coloca(actual);estado.k=k;estado.actual=actual;
+    actual=monta(k,document);const carga=document.createElement('div');carga.className='cargando';carga.setAttribute('aria-hidden','true');caja.append(carga);coloca(actual);estado.k=k;estado.actual=actual;
     if(window.hashInicial){history.replaceState(history.state,'',location.pathname+location.search+window.hashInicial);window.hashInicial=''}
     /* 20 s de margen, contados solo con la pestaña a la vista */
     let seg=0;const tope=setInterval(()=>{if(!document.hidden&&++seg>=20){clearInterval(tope);clasica('tarda demasiado')}},1000);
