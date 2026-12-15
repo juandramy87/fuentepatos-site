@@ -95,3 +95,4 @@ html.mar[data-mundo]:not([data-mundo=mar]) body{background:linear-gradient(var(-
 #mar .apps-lista::before{content:"";position:absolute;left:0;right:0;top:-22px;height:22px}
 #mar dialog.cine .anillo{position:fixed;border-radius:50%;border:6px solid #ffda54;pointer-events:none;opacity:0;box-sizing:border-box}
 #mar dialog.cine[open]::backdrop{animation:fundeCine .45s ease}@keyframes fundeCine{from{opacity:0}}@media(prefers-reduced-motion:reduce){#mar dialog.cine[open]::backdrop{animation:none}}
+#mar .redes{display:flex;flex-wrap:wrap;gap:10px}#mar .redes a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--marino);transition:transform .16s var(--sale)}#mar .redes svg{width:19px;height:19px;fill:var(--crema)}#mar .redes a:active{transform:scale(.94)}@media(hover:hover) and (pointer:fine){#mar .redes a:hover{transform:translateY(-2px)}}@media(prefers-reduced-motion:reduce){#mar .redes a{transition:none}}

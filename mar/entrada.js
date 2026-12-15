@@ -47,13 +47,14 @@ const pon=(t,k,h)=>h?`<${t}${k?` class="${k}"`:''}>${h}</${t}>`:'';
 const parada=(id,alias,corta,h)=>`<section class="parada${corta?' corta':''}" data-id="${id}" data-alias="${alias||''}"${/^app-/.test(id)?` data-app="${id.slice(4)}"`:''}>${h}</section>`;
 const pie=(d,u,fuera='')=>`<div class="pie">${fuera}${[...d.querySelectorAll('footer:not(#mar *) .legal-links a')].map(a=>`<a href="${href(a,u)}">${esc(plano(a))}</a>`).join('')}<span>${tx(d,'footer_note')}</span></div>`;
 
+function redes(d){const r=[...d.querySelectorAll('.contact .rrss a')].map(a=>`<a href="${a.getAttribute('href')}" target="_blank" rel="noopener" title="${a.title}" aria-label="${a.getAttribute('aria-label')}">${a.querySelector('svg').outerHTML}</a>`).join('');return r?`<div class="redes">${r}</div>`:''}
 function paradasMar(d,u){
   const g=ruta('gg'),fichas=[...d.querySelectorAll('.app-card:not(#mar *)')].map(c=>{const id=c.querySelector('img').getAttribute('src').match(/apps\/(\w+)\./)[1],a=c.querySelector('.app-link'),s=c.querySelector('.app-soon');
     return parada('app-'+id,'',1,`<div class="panel">${c.querySelector('.app-nueva')?`<small class="nueva">${esc(plano(c.querySelector('.app-nueva')))}</small>`:''}<h3>${esc(c.querySelector('h3').textContent)}</h3><p>${esc(plano(c.querySelector('p')))}</p>${a?`<a class="boton" href="${href(c,u)}">${esc(plano(a))}</a>`:`<span class="pronto">${esc(plano(s))}</span>`}</div>`)}).join('');
   return parada('inicio','contenido',0,`<h1>${tx(d,'hero_title')}</h1><div class="panel"><p>${tx(d,'hero_intro')}</p><a class="boton" href="#apps">${tx(d,'hero_cta')}</a></div>`)
   +parada('apps','',0,`<h2>${tx(d,'apps_title')}</h2><div class="panel"><p class="lema">${tx(d,'apps_pill')}</p></div>`)+fichas
   +parada('estudio','',0,`<h2>${tx(d,'studio_title')}</h2><div class="panel"><p class="lema">${tx(d,'studio_large')}</p><p>${tx(d,'studio_p1')}</p><p>${tx(d,'studio_p2')}</p></div>`)
-  +parada('contacto','',0,`<h2>${tx(d,'contact_title')}</h2><div class="panel"><p>${tx(d,'contact_p')}</p><a class="boton" href="mailto:contact@fuentepatos.com">${tx(d,'contact_mail')}</a><small>${tx(d,'contact_soon')}</small>${pie(d,u)}</div>`);
+  +parada('contacto','',0,`<h2>${tx(d,'contact_title')}</h2><div class="panel"><p>${tx(d,'contact_p')}</p><a class="boton" href="mailto:contact@fuentepatos.com">${tx(d,'contact_mail')}</a>${redes(d)}${pie(d,u)}</div>`);
 }
 function paradasMundo(k,d,u){
   const M=MUNDOS[k],[h1,a,b,bot]=M.ini,[ft,fp,fn]=M.fin,fin=d.querySelector('#final'),priv=fin.querySelector('.ss-priv'),mail=fin.querySelector('a.button[href^=mailto]'),est=el(d,'gg_end_cta');
