@@ -1,6 +1,6 @@
 /* Entrada del mar 3D. La página normal se queda entera debajo: de ella salen todos los textos (ya traducidos).
    Si el navegador no puede con el 3D, o falla la carga, se quita el mar y se ve la página normal. */
-const raiz=document.documentElement,V='20';
+const raiz=document.documentElement,V='21';
 export const ASSETS=new URL('../assets/',import.meta.url).href;
 const L=raiz.dataset.paginaIdioma||'es';
 /* Textos que solo existen en el mar: volver, siguiente, cerrar */
