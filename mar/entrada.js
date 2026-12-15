@@ -1,6 +1,6 @@
 /* Entrada del mar 3D. La página normal se queda entera debajo: de ella salen todos los textos (ya traducidos).
    Si el navegador no puede con el 3D, o falla la carga, se quita el mar y se ve la página normal. */
-const raiz=document.documentElement,V='5';
+const raiz=document.documentElement,V='7';
 export const ASSETS=new URL('../assets/',import.meta.url).href;
 const L=raiz.dataset.paginaIdioma||'es';
 /* Textos que solo existen en el mar: volver, siguiente, cerrar */
@@ -21,7 +21,7 @@ kv:{ini:['kv_h1','kv_sub','ss_pill','ss_explore'],sig:['rb','app-racebell','Race
   p:[['detalles','kv_feat_title',[['kv_f1t','kv_f1s']],'2-ficha','funciones'],['vitrina','kv_f2t',[[0,'kv_f2s'],['kv_f4t','kv_f4s']],'1-coleccion','capturas'],['precios','kv_price_title',[['kv_price_t1','kv_price_s1'],['kv_price_t2','kv_price_s2']],'4-valor'],['cifras','kv_f3t',[[0,'kv_f3s']],'5-stats']],fin:['kv_end_title','kv_end_p','kv_disclaimer']},
 rb:{ini:['rb_h1','rb_sub','ss_pill','ss_explore'],sig:['vy','app-voyyo','¡Voy yo!'],ancla:'app-racebell',figura:'pato-corredor',
   p:[['calendario','rb_feat_title',[['rb_f1t','rb_f1s'],['rb_f2t','rb_f2s']],'finde','funciones capturas'],['cerca','rb_f4t',[[0,'rb_f4s'],['rb_f3t','rb_f3s']],'cerca'],['inscripciones','rb_su_title',[['rb_su_t1','rb_su_s1']],'plazos'],['oficial','rb_su_t2',[[0,'rb_su_s2']],'mis']],fin:['rb_end_title','rb_end_p','rb_disclaimer']},
-vy:{ini:['vy_h1','vy_sub','ss_pill','ss_explore'],sig:['gg','juegos','Grow Greens'],ancla:'app-voyyo',figura:'zorrito',
+vy:{ini:['vy_h1','vy_sub','ss_pill','ss_explore'],sig:['ss','app-sneakershelf','Sneaker Shelf'],ancla:'app-voyyo',figura:'zorrito',
   p:[['tareas','vy_feat_title',[['vy_f1t','vy_f1s'],['vy_f2t','vy_f2s']],'tareas','funciones'],['mascotas','vy_pet_title',[[0,'vy_pet_p']],'mascotas'],['equipo','vy_team_title',[[0,'vy_team_p']],'equipo'],['padres','vy_par_title',[['vy_par_t1','vy_par_s1'],['vy_par_t2','vy_par_s2']],'hoy']],fin:['vy_end_title','vy_end_p','vy_disclaimer']},
 gg:{ini:['h1','gg_tagline','gg_look','gg_explore'],sig:['ss','app-sneakershelf','Sneaker Shelf'],ancla:'juegos',
   p:[['concepto','gg_dir_title',[['c1t','c1p']]],['detalles','c2t',[[0,'c2p']],0,'arte'],['plan','c3t',[[0,'c3p']]]],fin:['gg_end_title',0,'gg_caption2']}};
@@ -38,12 +38,10 @@ const pie=(d,u,fuera='')=>`<div class="pie">${fuera}${[...d.querySelectorAll('fo
 
 function paradasMar(d,u){
   const g=ruta('gg'),fichas=[...d.querySelectorAll('.app-card:not(#mar *)')].map(c=>{const id=c.querySelector('img').getAttribute('src').match(/apps\/(\w+)\./)[1],a=c.querySelector('.app-link'),s=c.querySelector('.app-soon');
-    return parada('app-'+id,'',1,`<div class="panel"><h3>${esc(c.querySelector('h3').textContent)}</h3><p>${esc(plano(c.querySelector('p')))}</p>${a?`<a class="boton" href="${href(c,u)}">${esc(plano(a))}</a>`:`<span class="pronto">${esc(plano(s))}</span>`}</div>`)}).join('');
-  return parada('inicio','contenido',0,`<h1>${tx(d,'hero_title')}</h1><div class="panel"><p>${tx(d,'hero_intro')}</p><a class="boton" href="#juegos">${tx(d,'hero_cta')}</a></div>`)
-  +parada('juegos','',0,`<h2>${tx(d,'games_title')}</h2><div class="panel"><h3>Grow Greens</h3><p>${tx(d,'gg_tagline')}</p><div class="acciones"><a class="boton" href="${g}">${tx(d,'gg_link')}</a><a class="enlace" href="${g}#avisame">${tx(d,'home_aviso')}</a></div><small>${tx(d,'gg_caption')}</small></div>`)
+    return parada('app-'+id,'',1,`<div class="panel">${c.querySelector('.app-nueva')?`<small class="nueva">${esc(plano(c.querySelector('.app-nueva')))}</small>`:''}<h3>${esc(c.querySelector('h3').textContent)}</h3><p>${esc(plano(c.querySelector('p')))}</p>${a?`<a class="boton" href="${href(c,u)}">${esc(plano(a))}</a>`:`<span class="pronto">${esc(plano(s))}</span>`}</div>`)}).join('');
+  return parada('inicio','contenido',0,`<h1>${tx(d,'hero_title')}</h1><div class="panel"><p>${tx(d,'hero_intro')}</p><a class="boton" href="#apps">${tx(d,'hero_cta')}</a></div>`)
   +parada('apps','',0,`<h2>${tx(d,'apps_title')}</h2><div class="panel"><p class="lema">${tx(d,'apps_pill')}</p></div>`)+fichas
   +parada('estudio','',0,`<h2>${tx(d,'studio_title')}</h2><div class="panel"><p class="lema">${tx(d,'studio_large')}</p><p>${tx(d,'studio_p1')}</p><p>${tx(d,'studio_p2')}</p></div>`)
-  +parada('diario','',0,`<h2>${tx(d,'journal_title')}</h2><div class="panel"><a class="enlace" href="${g}#concepto">${tx(d,'journal_row')}</a><details><summary>${tx(d,'journal_sum')}</summary><p>${tx(d,'journal_p')}</p></details></div>`)
   +parada('contacto','',0,`<h2>${tx(d,'contact_title')}</h2><div class="panel"><p>${tx(d,'contact_p')}</p><a class="boton" href="mailto:contact@fuentepatos.com">${tx(d,'contact_mail')}</a><small>${tx(d,'contact_soon')}</small>${pie(d,u)}</div>`);
 }
 function paradasMundo(k,d,u){
@@ -59,7 +57,7 @@ export function monta(k,d){
   const form=d.querySelector('#avisame:not(#mar *)');let aviso=null;
   if(form){aviso=document.importNode(form,true);aviso.id='mar-avisame';aviso.querySelector('#aviso-email').id='mar-email';aviso.querySelector('label[for]').htmlFor='mar-email';aviso.querySelectorAll('a[href]').forEach(a=>a.href=new URL(a.getAttribute('href'),u).href)}
   const tit=s=>t.querySelector(`[data-id=${s}]>h1,[data-id=${s}]>h2`).textContent;
-  return{k,piezas:[...t.children],aviso,fotos,figura:MUNDOS[k]?.figura,titulos:(k==='mar'?['inicio','juegos','apps','estudio','diario','contacto']:['inicio','final']).map(tit),nombre:d.title};
+  return{k,piezas:[...t.children],aviso,fotos,figura:MUNDOS[k]?.figura,titulos:(k==='mar'?['inicio','apps','estudio','contacto']:['inicio','final']).map(tit),nombre:d.title};
 }
 /* Cambia lo que se ve por otro mundo */
 const caja=document.createElement('div');caja.id='mar';const dialogo=document.createElement('dialog');dialogo.className='aviso';

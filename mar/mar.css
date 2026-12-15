@@ -55,3 +55,5 @@ html.listo #mar .cargando{animation:none;opacity:0;visibility:hidden;transition:
 #mar .visor img{--al:min(calc(100dvh - 48px),calc((100vw - 40px)*var(--prop,2.173)));position:absolute;left:0;top:0;transform-origin:0 0;display:block;height:var(--al);width:auto;max-width:none;border-radius:calc(var(--al)*.058);box-shadow:0 0 0 7px var(--abismo)}
 #mar .visor .cierra{top:max(14px,env(safe-area-inset-top));right:14px;background:var(--crema);color:var(--marino);opacity:0;transition:opacity .2s ease}#mar .visor.abierto .cierra{opacity:1}
 html.mar[data-mundo]:not([data-mundo=mar]) body{background:linear-gradient(var(--cima),var(--fondo))}
+
+#mar .panel small.nueva{display:inline-block;width:auto;opacity:1;margin:0 0 6px;padding:3px 10px;border-radius:999px;background:#ffda54;color:#093480;font-size:11px;font-weight:700;letter-spacing:0}

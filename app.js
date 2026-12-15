@@ -29,7 +29,7 @@ document.querySelector('.theme').addEventListener('click',e=>{
     document.body.append(nav);puntos=[...nav.children];
   }
   const tabs=[...document.querySelectorAll('.tabbar a')];
-  const tabDe={inicio:0,juegos:1,apps:2,estudio:3,diario:3,contacto:4};
+  const tabDe={inicio:0,apps:1,estudio:2,contacto:3};
   secciones.slice(1).forEach(s=>[...s.children].forEach((c,i)=>{c.classList.add('reveal');c.style.setProperty('--d',Math.min(i,4)*50+'ms')}));
   /* Entrada: una sola vez. Al terminar se quita .reveal para que no frene la respuesta al pulsar */
   const entrada=new IntersectionObserver(es=>es.forEach(e=>{
