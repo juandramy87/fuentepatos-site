@@ -306,7 +306,8 @@ html:has(.legal-page){scroll-snap-type:none}
 @media(max-width:750px){.legal{padding:28px 6% 110px;font-size:15px}.legal-indice{display:flex!important}footer .legal-links{gap:14px}}
 /* Contacto: redes sociales (en monocromo, aún sin enlace) */
 .rrss{display:flex;justify-content:center;gap:14px;margin-top:34px}
-.rrss-i{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1px solid #ffffff40;opacity:.6}
+.rrss-i{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1px solid #ffffff40;opacity:.85;transition:opacity .2s,background .2s,transform .2s}
+a.rrss-i:hover,a.rrss-i:focus-visible{opacity:1;background:#ffffff1f;transform:translateY(-2px)}
 .rrss-i svg{width:20px;height:20px;fill:#fff}
 .contact .rrss-nota{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;margin-top:14px;opacity:.55!important}
 /* Página 404: el pato perdido */
