@@ -85,9 +85,6 @@ html.mar[data-mundo]:not([data-mundo=mar]) body{background:linear-gradient(var(-
 #mar dialog.cine .cerrar{position:absolute;top:-14px;right:-14px;width:44px;height:44px;border-radius:50%;border:0;background:#ffda54;color:#093480;font:700 18px/1 inherit;cursor:pointer;transition:transform .12s ease}
 #mar dialog.cine .cerrar:active{transform:scale(.94)}
 #mar dialog.cine .cerrar:focus-visible{outline:3px solid #fff;outline-offset:3px}
-#mar dialog.cine[open]{animation:abreCine .28s cubic-bezier(.23,1,.32,1)}
-@keyframes abreCine{from{opacity:0;transform:scale(.96)}}
-@media(prefers-reduced-motion:reduce){dialog.cine[open]{animation:none}}
 
 /* «Apps» igual que los demás enlaces de la barra, también en Safari */
 #mar .barra nav{align-items:center}
@@ -96,3 +93,5 @@ html.mar[data-mundo]:not([data-mundo=mar]) body{background:linear-gradient(var(-
 @media(max-width:760px){#mar .barra nav .apps-menu>button{font-size:13px;padding:10px 0}}
 @media(max-width:400px){#mar .barra nav .apps-menu>button{font-size:12.5px}}
 #mar .apps-lista::before{content:"";position:absolute;left:0;right:0;top:-22px;height:22px}
+#mar dialog.cine .anillo{position:fixed;border-radius:50%;border:6px solid #ffda54;pointer-events:none;opacity:0;box-sizing:border-box}
+#mar dialog.cine[open]::backdrop{animation:fundeCine .45s ease}@keyframes fundeCine{from{opacity:0}}@media(prefers-reduced-motion:reduce){#mar dialog.cine[open]::backdrop{animation:none}}

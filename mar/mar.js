@@ -1,8 +1,8 @@
 /* La fuente de los titulares: se nada alrededor de la fuente del logo; los títulos salen del agua y el scroll es la cámara */
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';
-import {recorrido,suave,limita,quieto} from './recorrido.js?v=16';
+import {recorrido,suave,limita,quieto} from './recorrido.js?v=19';
 import {N,A as PA0,B as PB0} from './pato.js';
-import {ASSETS,estado,deRuta,ruta,monta,coloca as ponPagina,avisar,clasica,CERRAR,barras,BARRAS} from './entrada.js?v=16';
+import {ASSETS,estado,deRuta,ruta,monta,coloca as ponPagina,avisar,clasica,CERRAR,barras,BARRAS} from './entrada.js?v=19';
 import {fuente,PILON} from './fuente.js';
 import {cartel} from './cartel.js';
 import {fondo as lecho} from './fondo.js';
@@ -100,7 +100,7 @@ ss:{ancla:'app-sneakershelf',color:'#f26a22',agua:'#d9541a',cielo:['#f26a22',CRE
 rb:{ancla:'app-racebell',color:'#16c6df',agua:'#0f9fb8',cielo:['#16c6df',CREMA,'#07485c','#16b4cc','#16c6df',.3,0,0]},
 vy:{ancla:'app-voyyo',ladea:true,color:'#ae86e6',agua:'#7d55c4',cielo:['#ae86e6',CREMA,'#34205c','#8d63d2','#ae86e6',.3,0,0]},
 cr:{ancla:'app-cromio',video:'cromio/video/',color:'#FF4B2B',agua:'#C2321A',cielo:['#FF4B2B',CREMA,'#1F0B07','#E43F22','#FF4B2B',.3,0,0]},
-nx:{ancla:'app-nextisode',color:'#C9F56B',agua:'#142A29',cielo:['#C9F56B',CREMA,'#0B1716','#203B30','#C9F56B',.3,0,0]},
+nx:{ancla:'app-nextisode',video:'nextisode/video/',color:'#C9F56B',agua:'#142A29',cielo:['#C9F56B',CREMA,'#0B1716','#203B30','#C9F56B',.3,0,0]},
 st:{ancla:'app-stubspan',color:'#713B65',agua:'#4D3653',cielo:['#713B65',CREMA,'#2F2035','#74567B','#713B65',.3,0,0]},
 hp:{ancla:'app-holepath',color:'#BFD8A4',agua:'#5E9B4F',cielo:['#BFD8A4',CREMA,'#0B1724','#172D42','#BFD8A4',.3,0,0]},
 /* discos: recortes redondos del arte conceptual: centro x, centro y, radio (sobre el ancho) */
@@ -334,11 +334,15 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&!docume
 const rayo=new T.Raycaster(),pt=new T.Vector2();
 const tocada=e=>{if(cual!=='mar'||viajando||e.target.closest('a,button,.panel,summary,dialog,.lang'))return;const s=viaje.parada(),k=porAncla(s?.dataset.id);if(!k)return;pt.set(e.clientX/W*2-1,1-e.clientY/H*2);rayo.setFromCamera(pt,cam);return rayo.intersectObject(k==='gg'?luna:losas[ks.indexOf(s.dataset.app)]).length?s.querySelector('a.boton'):undefined};
 /* Pantalla de cine: el tráiler a pantalla completa y con sonido */
-const abreCine=(src,o)=>{let d=document.querySelector('dialog.cine');if(!d){d=document.createElement('dialog');d.className='cine';d.innerHTML=`<button type="button" class="cerrar" aria-label="${CERRAR}"><span aria-hidden="true">✕</span></button><video controls playsinline preload="none"></video>`;(document.querySelector('#mar')||document.body).append(d);d.querySelector('.cerrar').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('close',()=>d.querySelector('video').pause())}
+const abreCine=(src,o)=>{let d=document.querySelector('dialog.cine');if(!d){d=document.createElement('dialog');d.className='cine';d.innerHTML=`<button type="button" class="cerrar" aria-label="${CERRAR}"><span aria-hidden="true">✕</span></button><video controls playsinline preload="none"></video><span class="anillo" aria-hidden="true"></span>`;(document.querySelector('#mar')||document.body).append(d);d.querySelector('.cerrar').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('close',()=>d.querySelector('video').pause())}
   const v=d.querySelector('video');if(v.getAttribute('src')!==src)v.src=src;d.showModal();v.currentTime=0;v.play().catch(()=>{});
-  /* el círculo crece desde donde estaba hasta llenar la pantalla del vídeo */
-  if(o&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const b=v.getBoundingClientRect(),x=o.x-b.left,y=o.y-b.top,R=Math.hypot(Math.max(x,b.width-x),Math.max(y,b.height-y));
-    v.animate({clipPath:[`circle(${o.r}px at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:620,easing:'cubic-bezier(.32,.72,0,1)'});d.querySelector('.cerrar').animate({opacity:[0,0,1]},{duration:620})}};
+  if(o&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const b=v.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2,R=Math.hypot(b.width,b.height)/2,dx=o.x-cx,dy=o.y-cy,r=Math.max(o.r,30),e='cubic-bezier(.32,.72,0,1)',D=820,a=d.querySelector('.anillo');
+    /* el aro se abre en su sitio y el móvil sale a través de él hasta quedar centrado */
+    const s0=Math.min(1,2*r/b.height);
+    a.style.cssText=`left:${cx-r}px;top:${cy-r}px;width:${2*r}px;height:${2*r}px`;
+    a.animate([{transform:`translate(${dx}px,${dy}px) scale(1)`,opacity:1},{transform:`translate(${dx}px,${dy}px) scale(1.25)`,opacity:1,offset:.3},{transform:`translate(${dx}px,${dy}px) scale(1.9)`,opacity:0}],{duration:D,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'});
+    v.animate([{transform:`translate(${dx}px,${dy}px) scale(${s0*.55})`,opacity:0},{transform:`translate(${dx}px,${dy}px) scale(${s0*.8})`,opacity:1,offset:.22},{transform:'translate(0,0) scale(1)',opacity:1}],{duration:D,easing:e});
+    d.querySelector('.cerrar').animate({opacity:[0,0,1]},{duration:D})}};
 const circuloEn=g=>{const c=new T.Vector3(),b=new T.Vector3();g.getWorldPosition(c);b.copy(c).add(new T.Vector3(RD*g.scale.x,0,0).applyQuaternion(cam.quaternion));c.project(cam);b.project(cam);const x=(c.x+1)/2*W,y=(1-c.y)/2*H;return{x,y,r:Math.hypot((b.x+1)/2*W-x,(1-b.y)/2*H-y)}};
 document.addEventListener('click',e=>{const s=e.target.closest('[data-cine]');if(s){e.preventDefault();abreCine(s.dataset.cine);return}const M=MUNDOS[cual];if(!M||viajando||e.target.closest('a,button,.panel,summary,dialog,.lang'))return;const g=(M.piezas||[]).find(o=>o?.cine&&o.visible);if(!g)return;pt.set(e.clientX/W*2-1,1-e.clientY/H*2);rayo.setFromCamera(pt,cam);if(rayo.intersectObject(g,true).length)abreCine(g.cine,g.disco?circuloEn(g):null)});
 /* Las capturas se amplían: el móvil salta del agua al centro de la pantalla */

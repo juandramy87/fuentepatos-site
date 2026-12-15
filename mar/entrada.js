@@ -1,6 +1,6 @@
 /* Entrada del mar 3D. La página normal se queda entera debajo: de ella salen todos los textos (ya traducidos).
    Si el navegador no puede con el 3D, o falla la carga, se quita el mar y se ve la página normal. */
-const raiz=document.documentElement,V='16';
+const raiz=document.documentElement,V='19';
 export const ASSETS=new URL('../assets/',import.meta.url).href;
 const L=raiz.dataset.paginaIdioma||'es';
 /* Textos que solo existen en el mar: volver, siguiente, cerrar */
@@ -25,7 +25,7 @@ vy:{ini:['vy_h1','vy_sub','ss_pill','ss_explore'],sig:['cr','app-cromio','Cromio
   p:[['tareas','vy_feat_title',[['vy_f1t','vy_f1s'],['vy_f2t','vy_f2s']],'tareas','funciones'],['mascotas','vy_pet_title',[[0,'vy_pet_p']],'mascotas'],['equipo','vy_team_title',[[0,'vy_team_p']],'equipo'],['padres','vy_par_title',[['vy_par_t1','vy_par_s1'],['vy_par_t2','vy_par_s2']],'hoy']],fin:['vy_end_title','vy_end_p','vy_disclaimer']},
 cr:{ini:['cr_h1','cr_sub','ss_pill','ss_explore'],sig:['ss','app-sneakershelf','Sneaker Shelf'],ancla:'app-cromio',video:'cromio/video/',
   p:[['uso','cr_feat_title',[['cr_f1t','cr_f1s'],['cr_f2t','cr_f2s']],'coleccion','funciones capturas'],['mas','cr_f4t',[[0,'cr_f4s'],['cr_f3t','cr_f3s']],'estadisticas'],['destacado','cr_su_title',[['cr_su_t1','cr_su_s1']],'intercambio'],['extra','cr_su_t2',[[0,'cr_su_s2']],'cruce']],fin:['cr_end_title','cr_end_p','cr_disclaimer']},
-nx:{ini:['nx_h1','nx_sub','ss_pill','ss_explore'],sig:['st','app-stubspan','Stubspan'],ancla:'app-nextisode',
+nx:{ini:['nx_h1','nx_sub','ss_pill','ss_explore'],sig:['st','app-stubspan','Stubspan'],ancla:'app-nextisode',video:'nextisode/video/',
   p:[['uso','nx_feat_title',[['nx_f1t','nx_f1s'],['nx_f2t','nx_f2s']],'inicio','funciones capturas'],['mas','nx_f4t',[[0,'nx_f4s'],['nx_f3t','nx_f3s']],'estadisticas'],['destacado','nx_su_title',[['nx_su_t1','nx_su_s1']],'porver'],['extra','nx_su_t2',[[0,'nx_su_s2']],'ficha']],fin:['nx_end_title','nx_end_p','nx_disclaimer']},
 st:{ini:['st_h1','st_sub','ss_pill','ss_explore'],sig:['kv','app-kitvault','Kit Vault'],ancla:'app-stubspan',
   p:[['uso','st_feat_title',[['st_f1t','st_f1s'],['st_f2t','st_f2s']],'inicio','funciones capturas'],['mas','st_f4t',[[0,'st_f4s'],['st_f3t','st_f3s']],'proximo'],['destacado','st_su_title',[['st_su_t1','st_su_s1']],'ficha'],['extra','st_su_t2',[[0,'st_su_s2']],'problema']],fin:['st_end_title','st_end_p','st_disclaimer']},
