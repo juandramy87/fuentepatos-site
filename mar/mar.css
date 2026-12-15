@@ -57,3 +57,34 @@ html.listo #mar .cargando{animation:none;opacity:0;visibility:hidden;transition:
 html.mar[data-mundo]:not([data-mundo=mar]) body{background:linear-gradient(var(--cima),var(--fondo))}
 
 #mar .panel small.nueva{display:inline-block;width:auto;opacity:1;margin:0 0 6px;padding:3px 10px;border-radius:999px;background:#ffda54;color:#093480;font-size:11px;font-weight:700;letter-spacing:0}
+
+/* Desplegable de apps */
+#mar .apps-menu{position:relative}
+#mar .apps-menu>button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font:inherit;color:inherit}
+#mar .apps-menu>button span{width:7px;height:7px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s var(--sale,cubic-bezier(.23,1,.32,1))}
+#mar .apps-menu>button[aria-expanded=true] span{transform:translateY(2px) rotate(-135deg)}
+#mar .apps-menu>button:focus-visible{outline:3px solid var(--marino);outline-offset:4px;border-radius:6px}
+#mar .apps-lista{position:absolute;top:calc(100% + 18px);left:50%;translate:-50% 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;width:min(440px,calc(100vw - 24px));padding:10px;background:var(--crema);color:var(--marino);border-radius:24px;box-shadow:0 18px 40px #09348033;transform-origin:50% 0;animation:abreApps .22s cubic-bezier(.23,1,.32,1)}
+#mar .apps-lista[hidden]{display:none}
+#mar .apps-lista a{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:16px;font-weight:700;font-size:15px;color:inherit;text-decoration:none;transition:background-color .15s ease}
+#mar .apps-lista a:active{transform:scale(.97)}
+#mar .apps-lista img{width:40px;height:40px;border-radius:11px;flex:none}
+#mar .apps-lista .todas{grid-column:1/-1;justify-content:center;border-top:1px solid #09348022;border-radius:0 0 16px 16px;margin-top:4px;padding:12px;font-size:14px}
+#mar .apps-lista a:focus-visible{outline:3px solid var(--marino);outline-offset:-3px}
+@media(hover:hover) and (pointer:fine){#mar .apps-lista a:hover{background:#09348012;text-decoration:none}}
+@keyframes abreApps{from{opacity:0;transform:scale(.96) translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){#mar .apps-lista{animation:none}}
+@media(max-width:760px){#mar .apps-lista{width:calc(100vw - 20px);top:calc(100% + 14px)}#mar .apps-lista a{font-size:14px;padding:7px 8px}#mar .apps-lista img{width:36px;height:36px}}
+
+#mar .apps-menu>button{font-weight:700;font-size:15px}@media(max-width:760px){#mar .apps-menu>button{font-size:13px;padding:10px 0}}@media(max-width:400px){#mar .apps-menu>button{font-size:12.5px}}
+
+/* Pantalla de cine */
+#mar dialog.cine{border:0;padding:0;background:transparent;max-width:none;max-height:none;overflow:visible}
+#mar dialog.cine::backdrop{background:#04122ee6}
+#mar dialog.cine video{display:block;height:min(88dvh,calc(92vw*16/9));width:auto;aspect-ratio:9/16;border-radius:22px;border:5px solid #ffda54;background:#000}
+#mar dialog.cine .cerrar{position:absolute;top:-14px;right:-14px;width:44px;height:44px;border-radius:50%;border:0;background:#ffda54;color:#093480;font:700 18px/1 inherit;cursor:pointer;transition:transform .12s ease}
+#mar dialog.cine .cerrar:active{transform:scale(.94)}
+#mar dialog.cine .cerrar:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#mar dialog.cine[open]{animation:abreCine .28s cubic-bezier(.23,1,.32,1)}
+@keyframes abreCine{from{opacity:0;transform:scale(.96)}}
+@media(prefers-reduced-motion:reduce){dialog.cine[open]{animation:none}}
