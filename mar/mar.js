@@ -1,8 +1,8 @@
 /* La fuente de los titulares: se nada alrededor de la fuente del logo; los títulos salen del agua y el scroll es la cámara */
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';
-import {recorrido,suave,limita,quieto} from './recorrido.js?v=12';
+import {recorrido,suave,limita,quieto} from './recorrido.js?v=16';
 import {N,A as PA0,B as PB0} from './pato.js';
-import {ASSETS,estado,deRuta,ruta,monta,coloca as ponPagina,avisar,clasica,CERRAR,barras,BARRAS} from './entrada.js?v=12';
+import {ASSETS,estado,deRuta,ruta,monta,coloca as ponPagina,avisar,clasica,CERRAR,barras,BARRAS} from './entrada.js?v=16';
 import {fuente,PILON} from './fuente.js';
 import {cartel} from './cartel.js';
 import {fondo as lecho} from './fondo.js';
@@ -272,7 +272,7 @@ viaje=recorrido((p,t,dt,w)=>{if(remonta){remonta=false;montar()}dt/=viajando?LEN
   if(mar&&!w&&p%1===0&&p!==pPrev){pPrev=p;const k=porAncla(viaje?.parada()?.dataset.id);if(k)setTimeout(()=>pagina(k).then(m=>{if(!viajando){prepara(k,m);hundidoDe(k)}}).catch(()=>{}),350)}
   TIT.forEach(o=>{const n=o.n,s=(n?suave((p-n+.75)*1.5):1)*(1-suave((p-n-.1)*1.9))*(n||w?1:1-suave(ka*2.2))*fl;o.g.visible=o.w===cual&&s>0;o.g.position.y=mix(-o.g.al*.6,o.g.al/2-(mar?.55:movil?-.35:-1.1),s)+(o.g.visible?mar?olaDe(o.g,t)*.6:Math.sin(t*.8)*.16:0)});
   for(const k in MUNDOS){const M=MUNDOS[k],n=M.piezas?.length;if(!n)continue;const aqui=k===cual;
-    M.piezas.forEach((o,j)=>{o.visible=aqui&&p>.15&&p<n+1.6;if(!o.visible)return;const c=suave(1.35-Math.abs(p-1-j))*fl;if(c<.002){o.visible=false;return}o.position.y=mix(o.disco?-5.6:-6.4,o.disco?5.7:o.alto?o.alto+(movil?H<720?.9:2:0):6.3,c)+Math.sin(t*.8+j*2)*.22;o.rotation.set(Math.sin(t*.7+j)*.025,(o.fi+(movil?-.1:.2)*c)+Math.sin(t*.5+j*2)*.05+(1-c)*.5*(j%2?1:-1),Math.sin(t*.6+j*1.3)*.025+(1-c)*.12*(j%2?1:-1))});
+    M.piezas.forEach((o,j)=>{o.visible=aqui&&p>.15&&p<n+1.6;if(!o.visible)return;const c=suave((o.alto?1.06:1.35)-Math.abs(p-1-j))*fl;if(c<.002){o.visible=false;return}o.position.y=mix(o.disco?-5.6:-6.4,o.disco?5.7:o.alto?o.alto+(movil?H<720?.9:2:0):6.3,c)+Math.sin(t*.8+j*2)*.22;o.rotation.set(Math.sin(t*.7+j)*.025,(o.fi+(movil?-.1:.2)*c)+Math.sin(t*.5+j*2)*.05+(1-c)*.5*(j%2?1:-1),Math.sin(t*.6+j*1.3)*.025+(1-c)*.12*(j%2?1:-1))});
     M.piezas.forEach(o=>enMarcha(o.tv,o.visible));
     if(M.fig){const f=M.fig,F=M.tit[1],cs=suave((p-n-.3)*1.5)*fl;f.visible=aqui&&cs>0&&!(movil&&H<720);if(f.visible){f.position.set((movil?1.5:M.ladea?F.g.an*.5+2.2:F.g.an*.42),mix(-6,movil?F.g.al+1.3:M.ladea?7:8.8,cs)+Math.sin(t*1.2)*.15,RP-3);f.scale.setScalar(movil?.5:1);f.rotation.z=Math.sin(t*.9)*.05}}}
   cielo.position.set(ojo.x,0,ojo.z);cielo.rotation.y=th;FTE.gira(Math.atan2(ojo.x,ojo.z),r.domElement.height/(2*Math.tan(cam.fov*Math.PI/360)),.83,1);u.bruma.value=.5*(1-ka);
@@ -334,9 +334,13 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&!docume
 const rayo=new T.Raycaster(),pt=new T.Vector2();
 const tocada=e=>{if(cual!=='mar'||viajando||e.target.closest('a,button,.panel,summary,dialog,.lang'))return;const s=viaje.parada(),k=porAncla(s?.dataset.id);if(!k)return;pt.set(e.clientX/W*2-1,1-e.clientY/H*2);rayo.setFromCamera(pt,cam);return rayo.intersectObject(k==='gg'?luna:losas[ks.indexOf(s.dataset.app)]).length?s.querySelector('a.boton'):undefined};
 /* Pantalla de cine: el tráiler a pantalla completa y con sonido */
-const abreCine=src=>{let d=document.querySelector('dialog.cine');if(!d){d=document.createElement('dialog');d.className='cine';d.innerHTML=`<button type="button" class="cerrar" aria-label="${CERRAR}"><span aria-hidden="true">✕</span></button><video controls playsinline preload="none"></video>`;(document.querySelector('#mar')||document.body).append(d);d.querySelector('.cerrar').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('close',()=>d.querySelector('video').pause())}
-  const v=d.querySelector('video');if(v.getAttribute('src')!==src)v.src=src;d.showModal();v.currentTime=0;v.play().catch(()=>{})};
-document.addEventListener('click',e=>{const s=e.target.closest('[data-cine]');if(s){e.preventDefault();abreCine(s.dataset.cine);return}const M=MUNDOS[cual];if(!M||viajando||e.target.closest('a,button,.panel,summary,dialog,.lang'))return;const g=(M.piezas||[]).find(o=>o?.cine&&o.visible);if(!g)return;pt.set(e.clientX/W*2-1,1-e.clientY/H*2);rayo.setFromCamera(pt,cam);if(rayo.intersectObject(g,true).length)abreCine(g.cine)});
+const abreCine=(src,o)=>{let d=document.querySelector('dialog.cine');if(!d){d=document.createElement('dialog');d.className='cine';d.innerHTML=`<button type="button" class="cerrar" aria-label="${CERRAR}"><span aria-hidden="true">✕</span></button><video controls playsinline preload="none"></video>`;(document.querySelector('#mar')||document.body).append(d);d.querySelector('.cerrar').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('close',()=>d.querySelector('video').pause())}
+  const v=d.querySelector('video');if(v.getAttribute('src')!==src)v.src=src;d.showModal();v.currentTime=0;v.play().catch(()=>{});
+  /* el círculo crece desde donde estaba hasta llenar la pantalla del vídeo */
+  if(o&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const b=v.getBoundingClientRect(),x=o.x-b.left,y=o.y-b.top,R=Math.hypot(Math.max(x,b.width-x),Math.max(y,b.height-y));
+    v.animate({clipPath:[`circle(${o.r}px at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:620,easing:'cubic-bezier(.32,.72,0,1)'});d.querySelector('.cerrar').animate({opacity:[0,0,1]},{duration:620})}};
+const circuloEn=g=>{const c=new T.Vector3(),b=new T.Vector3();g.getWorldPosition(c);b.copy(c).add(new T.Vector3(RD*g.scale.x,0,0).applyQuaternion(cam.quaternion));c.project(cam);b.project(cam);const x=(c.x+1)/2*W,y=(1-c.y)/2*H;return{x,y,r:Math.hypot((b.x+1)/2*W-x,(1-b.y)/2*H-y)}};
+document.addEventListener('click',e=>{const s=e.target.closest('[data-cine]');if(s){e.preventDefault();abreCine(s.dataset.cine);return}const M=MUNDOS[cual];if(!M||viajando||e.target.closest('a,button,.panel,summary,dialog,.lang'))return;const g=(M.piezas||[]).find(o=>o?.cine&&o.visible);if(!g)return;pt.set(e.clientX/W*2-1,1-e.clientY/H*2);rayo.setFromCamera(pt,cam);if(rayo.intersectObject(g,true).length)abreCine(g.cine,g.disco?circuloEn(g):null)});
 /* Las capturas se amplían: el móvil salta del agua al centro de la pantalla */
 const capturaDe=e=>{const M=MUNDOS[cual];if(!M||M.discos||viajando)return null;const j=viaje.parada()?viaje.indice()-1:-1,g=M.piezas?.[j];if(!g||!g.visible||g.suelta||g.disco)return null;if(e){if(e.target.closest('a,button,.panel,summary,dialog,.lang'))return null;pt.set(e.clientX/W*2-1,1-e.clientY/H*2);rayo.setFromCamera(pt,cam);if(!rayo.intersectObject(g,true).length)return null}return{g,j}};
 const enPantalla=(g,w,h)=>{g.updateWorldMatrix(true,false);cam.updateMatrixWorld();const m=new T.Matrix4().set(W/2,0,0,W/2,0,-H/2,0,H/2,0,0,1,0,0,0,0,1).multiply(cam.projectionMatrix).multiply(new T.Matrix4().copy(cam.matrixWorld).invert()).multiply(g.matrixWorld).multiply(new T.Matrix4().makeScale(2*g.am/w,-2*g.bm/h,1)).multiply(new T.Matrix4().makeTranslation(-w/2,-h/2,0)).elements,k=1/m[15];return m.map(v=>v*k)};

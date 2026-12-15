@@ -95,3 +95,4 @@ html.mar[data-mundo]:not([data-mundo=mar]) body{background:linear-gradient(var(-
 #mar .barra nav a{line-height:1.55}
 @media(max-width:760px){#mar .barra nav .apps-menu>button{font-size:13px;padding:10px 0}}
 @media(max-width:400px){#mar .barra nav .apps-menu>button{font-size:12.5px}}
+#mar .apps-lista::before{content:"";position:absolute;left:0;right:0;top:-22px;height:22px}

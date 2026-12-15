@@ -1,6 +1,6 @@
 /* Entrada del mar 3D. La página normal se queda entera debajo: de ella salen todos los textos (ya traducidos).
    Si el navegador no puede con el 3D, o falla la carga, se quita el mar y se ve la página normal. */
-const raiz=document.documentElement,V='12';
+const raiz=document.documentElement,V='16';
 export const ASSETS=new URL('../assets/',import.meta.url).href;
 const L=raiz.dataset.paginaIdioma||'es';
 /* Textos que solo existen en el mar: volver, siguiente, cerrar */
@@ -105,6 +105,11 @@ if(raiz.classList.contains('mar')&&raiz.dataset.idioma){
 
 /* Abre y cierra el desplegable de «Apps» de la barra del mar */
 document.addEventListener('click',e=>{const b=e.target.closest('#mar .apps-menu>button'),l=document.querySelector('#mar .apps-lista');if(!l)return;
-  if(b){const abre=l.hidden;l.hidden=!abre;b.setAttribute('aria-expanded',String(abre));if(abre)l.querySelector('[aria-current]')?.focus?.();return}
+  if(b){const abre=l.hidden||(matchMedia('(hover:hover) and (pointer:fine)').matches&&e.detail>0);l.hidden=!abre;b.setAttribute('aria-expanded',String(abre));if(abre)l.querySelector('[aria-current]')?.focus?.();return}
   l.hidden=true;document.querySelector('#mar .apps-menu>button')?.setAttribute('aria-expanded','false')},true);
 document.addEventListener('keydown',e=>{const l=document.querySelector('#mar .apps-lista:not([hidden])');if(e.key==='Escape'&&l){e.preventDefault();l.hidden=true;const b=document.querySelector('#mar .apps-menu>button');b?.setAttribute('aria-expanded','false');b?.focus()}});
+/* Con ratón, el desplegable de «Apps» se abre al pasar por encima y se cierra al salir */
+{const fino=matchMedia('(hover:hover) and (pointer:fine)');let t=0;
+const pon=abre=>{const l=document.querySelector('#mar .apps-lista'),b=document.querySelector('#mar .apps-menu>button');if(!l||!b||l.hidden===!abre)return;l.hidden=!abre;b.setAttribute('aria-expanded',String(abre))};
+document.addEventListener('pointerover',e=>{if(!fino.matches||e.pointerType!=='mouse'||!e.target.closest?.('#mar .apps-menu'))return;clearTimeout(t);pon(true)});
+document.addEventListener('pointerout',e=>{if(!fino.matches||e.pointerType!=='mouse'||!e.target.closest?.('#mar .apps-menu')||e.relatedTarget?.closest?.('#mar .apps-menu'))return;clearTimeout(t);t=setTimeout(()=>pon(false),220)});}
