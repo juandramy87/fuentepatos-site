@@ -1,8 +1,8 @@
 /* La fuente de los titulares: se nada alrededor de la fuente del logo; los títulos salen del agua y el scroll es la cámara */
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';
-import {recorrido,suave,limita,quieto} from './recorrido.js?v=19';
+import {recorrido,suave,limita,quieto} from './recorrido.js?v=20';
 import {N,A as PA0,B as PB0} from './pato.js';
-import {ASSETS,estado,deRuta,ruta,monta,coloca as ponPagina,avisar,clasica,CERRAR,barras,BARRAS} from './entrada.js?v=19';
+import {ASSETS,estado,deRuta,ruta,monta,coloca as ponPagina,avisar,clasica,CERRAR,barras,BARRAS} from './entrada.js?v=20';
 import {fuente,PILON} from './fuente.js';
 import {cartel} from './cartel.js';
 import {fondo as lecho} from './fondo.js';
